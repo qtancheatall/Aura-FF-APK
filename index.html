@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AURA FF APK</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  :root {
+  --bg-1:#080202; 
+  --bg-2:#1a0000;
+  --neon:#ff0000;          /* Đỏ neon chính */
+  --neon-2:#ff4d4d;        /* Đỏ sáng hơn */
+  --violet:#b30000;        /* Đỏ trầm */
+  --muted:#ffcccc;         /* Chữ phụ nhẹ */
+}
+
+/* Hiệu ứng phát sáng đỏ */
+h2, .big, .title, .btn, .conf-btn {
+  text-shadow: 0 0 10px rgba(255,0,0,0.6),
+               0 0 20px rgba(255,0,0,0.4),
+               0 0 40px rgba(255,0,0,0.3);
+}
+
+/* Nút chính chuyển gradient đỏ */
+.btn, .conf-btn {
+  background: linear-gradient(90deg, #ff0000, #b30000);
+  box-shadow: 0 0 14px rgba(255,0,0,0.6);
+}
+
+/* Hiệu ứng hover đỏ rực */
+.btn:hover, .conf-btn:hover {
+  filter: brightness(1.2);
+  box-shadow: 0 0 20px rgba(255,0,0,0.8);
+}
+
+/* Thanh toggle khi bật sẽ đỏ neon */
+.toggle input:checked + .track {
+  background: linear-gradient(90deg, #ff0000, #b30000);
+  box-shadow: 0 0 22px rgba(255,0,0,0.6);
+}
+
+/* Loader vòng xoay chuyển sang đỏ */
+.loader .fill {
+  background: conic-gradient(var(--neon) 0deg, transparent 0deg);
+  color: #ff0000;
+  text-shadow: 0 0 10px rgba(255,0,0,0.8);
+}
+
+  *{box-sizing:border-box}
+  html,body{height:100%; margin:0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background: linear-gradient(180deg,var(--bg-1),var(--bg-2)); color:#fff; -webkit-font-smoothing:antialiased;}
+  body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+  /* petals (cherry) */
+  .petal { position:fixed; width:20px; height:20px; border-radius:50%; pointer-events:none; mix-blend-mode:screen; filter: blur(.8px); z-index:2; }
+
+  /* splash intro overlay */
+  .splash {
+    position:fixed; inset:0; z-index:9999;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.03), rgba(0,0,0,0.5));
+    backdrop-filter: blur(6px);
+  }
+  .splash .logo {
+    width:150px; height:150px; border-radius:50%;
+    background: conic-gradient(from 180deg, var(--neon), var(--violet), var(--neon-2));
+    display:flex; align-items:center; justify-content:center; font-weight:900; font-size:44px; color:#fff;
+    box-shadow: 0 20px 80px rgba(179,0,166,0.16);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .splash h1 { margin:14px 0 0; font-size:28px; color:var(--neon); text-shadow:0 0 18px rgba(255,46,85,0.14) }
+  .splash p { margin:8px 0 0; color:var(--muted) }
+  .splash.hide { animation: splashHide .9s forwards; }
+  @keyframes splashHide { to { opacity:0; transform:scale(.98); visibility:hidden } }
+
+  /* layout */
+  .container {
+    max-width:1200px;
+    margin:22px auto;
+    padding:18px;
+    display:grid;
+    grid-template-columns: 300px 1fr;
+    gap:18px;
+  }
+  @media (max-width:980px){ .container { grid-template-columns: 1fr; padding:12px; } }
+
+  /* left nav */
+  nav.left {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.14));
+    padding:16px; border-radius:14px; border:1px solid rgba(255,255,255,0.03);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+    max-height: calc(100vh - 48px);
+    overflow:auto;
+  }
+  .brand { display:flex; gap:12px; align-items:center; margin-bottom:12px; }
+  .logo-big { width:72px;height:72px;border-radius:50%; background: conic-gradient(var(--neon),var(--violet)); display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff; font-size:22px; box-shadow:0 10px 40px rgba(179,0,166,0.12); border:1px solid rgba(255,255,255,0.04) }
+  .meta .title{ font-weight:900; color:var(--neon); font-size:16px }
+  .meta .sub{ color:var(--muted); font-size:12px }
+
+  .nav-section { margin-top:12px; }
+  .menu-item { display:flex; gap:10px; align-items:center; padding:10px; border-radius:10px; cursor:pointer; color:#ffdfe6; margin-bottom:8px; transition: all .14s ease; }
+  .menu-item:hover{ transform: translateX(6px); background: rgba(255,46,85,0.03) }
+  .menu-item.active{ background: linear-gradient(90deg, rgba(255,46,85,0.06), rgba(179,0,166,0.04)); border:1px solid rgba(255,46,85,0.06) }
+  .menu-item .ico{ width:44px;height:44px;border-radius:8px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center }
+
+  /* right content */
+  .content {
+    overflow:auto;
+    max-height: calc(100vh - 48px);
+    padding:12px;
+  }
+  .page { display:none; background: var(--card-bg); border-radius:12px; padding:16px; border:1px solid rgba(255,255,255,0.02); box-shadow: 0 18px 60px rgba(0,0,0,0.6); min-height: 320px; margin-bottom:18px; }
+  .page.active { display:block; }
+  h2 { color:var(--neon); margin:0 0 8px; font-size:18px; }
+  .muted { color:var(--muted); font-size:13px }
+
+  /* HORIZONTAL toggles grid (main change) */
+  .h-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap:12px;
+    margin-top:12px;
+  }
+  .toggle-card {
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:10px; border-radius:12px; background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.05));
+    border:1px solid rgba(255,255,255,0.02); box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+  .toggle-card .label { display:flex; flex-direction:column; }
+  .toggle-card .label .name { font-weight:800 }
+  .toggle-card .label .desc { color:var(--muted); font-size:12px }
+
+  /* toggle UI */
+  .toggle {
+    position:relative; width:56px; height:30px; flex:0 0 56px;
+  }
+  .toggle input { display:none; }
+  .track { position:absolute; inset:0; border-radius:30px; background:#222; }
+  .thumb { position:absolute; left:4px; top:4px; width:22px; height:22px; border-radius:50%; background:linear-gradient(#fff,#ddd); transition:transform .16s; box-shadow:0 6px 18px rgba(0,0,0,0.45) }
+  .toggle input:checked + .track { background: linear-gradient(90deg, var(--neon), var(--violet)); box-shadow: 0 0 22px rgba(255,46,85,0.18) }
+  .toggle input:checked + .track .thumb { transform: translateX(26px); box-shadow:0 6px 26px rgba(179,0,166,0.24) }
+
+  /* control strip */
+  .control-strip { display:flex; justify-content:space-between; gap:12px; padding:12px; border-radius:12px; margin-top:14px; border:1px solid rgba(255,255,255,0.02); background: linear-gradient(90deg, rgba(255,46,85,0.02), rgba(0,0,0,0.03)); box-shadow: 0 14px 40px rgba(0,0,0,0.45); }
+  .control-strip .left .big{ font-weight:900; color:var(--neon) }
+  .ping-box { min-width:140px; text-align:center; padding:8px; border-radius:8px; background:linear-gradient(180deg, rgba(0,0,0,0.15), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.02) }
+
+  /* GFX & hex */
+  .gfx-row { display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px; }
+  .range { -webkit-appearance:none; width:100%; height:8px; border-radius:999px; background: linear-gradient(90deg,#ff8aa8,#b300a6); outline:none; box-shadow: inset 0 0 8px rgba(0,0,0,0.4) }
+  .range::-webkit-slider-thumb { -webkit-appearance:none; width:16px;height:16px;border-radius:50%; background: radial-gradient(circle,#fff,#ffd6de); box-shadow:0 0 14px rgba(255,46,85,0.9) }
+  .hex-row { display:flex; gap:12px; margin-top:12px; }
+  .hex { flex:1; height:84px; display:flex; align-items:center; justify-content:center; border-radius:10px; background: rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.02); color:var(--muted); box-shadow: inset 0 -8px 24px rgba(0,0,0,0.4) }
+
+  /* config buttons */
+  .conf-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .conf-btn { padding:10px 14px; border-radius:10px; border:0; background: linear-gradient(90deg,var(--neon),var(--violet)); font-weight:900; cursor:pointer }
+
+  /* json area */
+  .json-area textarea { width:100%; min-height:140px; background:#050406; border-radius:10px; padding:12px; color:#fff; border:1px solid rgba(255,255,255,0.02); font-family:monospace; }
+
+  /* launcher area */
+  .app-list { display:flex; gap:12px; margin-top:12px; flex-wrap:wrap; }
+  .app-card { width:160px; border-radius:10px; padding:10px; background:rgba(255,255,255,0.02); border:1px solid transparent; cursor:pointer; display:flex; gap:10px; align-items:center }
+  .app-card.active { border-color: rgba(255,46,85,0.06); box-shadow: 0 10px 30px rgba(179,0,166,0.06) }
+  .logo-box { width:64px; height:64px; border-radius:10px; background:#0b0b0b; display:flex;align-items:center;justify-content:center; font-weight:900 }
+
+  .loader { width:100px;height:100px;border-radius:50%; border:6px solid rgba(255,255,255,0.06); display:flex;align-items:center;justify-content:center; position:relative; margin:12px auto 6px; }
+  .loader .fill { position:absolute; inset:8px; border-radius:50%; display:flex;align-items:center;justify-content:center; font-weight:900; color:#fff; background:conic-gradient(var(--neon) 0deg, transparent 0deg) }
+
+  /* notifications */
+  .noti-area { position:fixed; right:18px; top:18px; z-index:999; display:flex; flex-direction:column; gap:8px }
+  .noti { background:linear-gradient(90deg,var(--neon),var(--violet)); padding:8px 12px; border-radius:8px; font-weight:800; color:#fff; transform:translateY(8px); opacity:0; animation:pop .16s forwards; box-shadow:0 12px 40px rgba(179,0,166,0.12) }
+  @keyframes pop { to { transform:none; opacity:1 } }
+
+  /* small */
+  .row { display:flex; gap:12px; align-items:center }
+  .muted-small { color:var(--muted); font-size:13px; }
+  .btn { background: linear-gradient(90deg,var(--neon),var(--violet)); border:0; color:#fff; padding:10px 12px; border-radius:9px; cursor:pointer; font-weight:800 }
+  .btn.ghost { background:transparent; border:1px solid rgba(255,255,255,0.03); color:#ffdfe6 }
+
+  /* make sure body scroll on small screens */
+  @media (max-width:720px){
+    .content { max-height: none; }
+    nav.left { max-height:none }
+  }
+/* Kéo dài thanh slider nhưng vẫn giữ style gốc */
+.range {
+  width: 100% !important;  /* ép full ngang */
+  max-width: 100%;
+}
+
+/* Thumb slider VIP */
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #ff0000;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(255,0,0,0.8);
+  transition: transform 0.2s;
+}
+.range::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+/* Hex lục giác VIP */
+.hex {
+  clip-path: polygon(
+    25% 0%, 75% 0%, 
+    100% 50%, 
+    75% 100%, 25% 100%, 
+    0% 50%
+  );
+  background: linear-gradient(135deg, #ff0000, #b30000);
+  color: #fff;
+  text-align: center;
+  line-height: 55px;
+  width: 100px;
+  height: 55px;
+  cursor: pointer;
+  transition: 0.3s;
+  box-shadow: 0 0 15px rgba(255,0,0,0.6);
+}
+.hex:hover {
+  background: linear-gradient(135deg, #ff3333, #e60000);
+  transform: scale(1.1);
+  box-shadow: 0 0 25px rgba(255,0,0,0.9);
+}
+/* Container của sliders: xếp dọc */
+.gfx-row {
+  display: flex;
+  flex-direction: column; /* xếp theo chiều dọc */
+  gap: 20px;              /* khoảng cách giữa các slider */
+  margin-top: 15px;
+}
+
+/* Slider full ngang */
+.range {
+  width: 100% !important;   /* full ngang card */
+  max-width: 100%;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #ff1a1a, #b30000);
+  outline: none;
+  box-shadow: 0 0 10px rgba(255,0,0,0.5);
+}
+
+/* Nút kéo VIP */
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #ff0000;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(255,0,0,0.8);
+  transition: transform 0.2s;
+}
+.range::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+body {
+  background: linear-gradient(to bottom, #0a0a0a, #1a0000); /* nền chung */
+  margin: 0;
+  padding: 0;
+}
+
+.card {
+  background: rgba(20, 20, 20, 0.75); /* đen trong suốt */
+  border-radius: 12px;
+  padding: 16px;
+  margin: 12px auto;
+  width: 95%; /* để không bị tràn màn hình */
+  box-sizing: border-box;
+}
+* {
+  box-sizing: border-box;
+}
+
+.container {
+  overflow: hidden; /* tránh nền con bị tràn */
+}
+body {
+  margin: 0;
+  font-family: "Segoe UI", sans-serif;
+  background: linear-gradient(180deg, #000000, #200000, #400000); /* đỏ đen liền mạch */
+  color: #fff;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.05); /* nền trong suốt mờ */
+  border-radius: 16px;
+  padding: 20px;
+  margin: 20px auto;
+  width: 92%;
+  box-shadow: 0 4px 20px rgba(255, 0, 0, 0.3);
+  backdrop-filter: blur(10px); /* hiệu ứng kính */
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.card h2 {
+  color: #ff3333;
+  margin-bottom: 12px;
+}
+
+.button-red {
+  display: inline-block;
+  background: linear-gradient(135deg, #ff1a1a, #cc0000);
+  color: #fff;
+  font-weight: bold;
+  text-transform: uppercase;
+  border-radius: 12px;
+  padding: 12px 18px;
+  margin-top: 15px;
+  box-shadow: 0 0 15px rgba(255, 0, 0, 0.7);
+  transition: 0.3s;
+  text-align: center;
+}
+
+.button-red:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 25px rgba(255, 50, 50, 0.9);
+}
+/* NỀN CHUNG — liền mạch, full screen */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(to bottom, #000000, #1a0000, #400000); 
+  color: #fff;
+  font-family: "Segoe UI", sans-serif;
+  overflow-x: hidden; /* tránh tràn ngang */
+}
+
+/* Container không bị cắt nền */
+.container {
+  overflow: visible !important; /* cho phép cuộn, không cắt nền */
+}
+/* Nền chính */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: radial-gradient(circle at top, #1a0000, #000000);
+  color: #fff;
+  overflow-x: hidden;
+}
+
+/* Container tổng */
+.container {
+  max-width: 95%;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Card trong suốt + blur */
+.card {
+  background: rgba(20, 0, 0, 0.55); /* trong mờ */
+  border-radius: 16px;
+  padding: 20px;
+  margin: 20px auto;
+  width: 92%;
+  box-shadow: 0 4px 20px rgba(255, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 0, 0, 0.2);
+}
+
+/* Xóa nền đen trong input, textarea, select */
+input, textarea, select {
+  background: rgba(40, 0, 0, 0.5) !important; /* trong mờ */
+  color: #fff !important;
+  border: 1px solid rgba(255, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+/* Nút bấm đỏ đẹp */
+button {
+  background: linear-gradient(145deg, #ff1a1a, #b30000);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 15px rgba(255, 0, 0, 0.6);
+  transition: all 0.25s ease-in-out;
+}
+
+button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+}
+/* Xử lý card */
+.card {
+  background: rgba(20, 0, 0, 0.55); /* nền trong suốt mờ */
+  border-radius: 16px;
+  padding: 20px;
+  margin: 20px auto;
+  width: 92%;
+  box-shadow: 0 4px 20px rgba(255, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 0, 0, 0.2);
+}
+
+/* Xử lý input, textarea, select */
+input, textarea, select {
+  background: rgba(30, 0, 0, 0.4) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 0, 0, 0.4);
+  border-radius: 8px;
+  padding: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  backdrop-filter: blur(10px);
+}
+
+/* Xử lý button */
+button {
+  background: linear-gradient(145deg, #ff1a1a, #b30000);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 15px rgba(255, 0, 0, 0.6);
+  transition: all 0.25s ease-in-out;
+}
+
+button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+}
+
+/* Xóa nền mặc định fieldset, pre */
+fieldset, pre {
+  background: transparent !important;
+  border: none !important;
+}
+/* Box chọn app */
+.app-box {
+  display: inline-block;
+  background: rgba(30, 0, 0, 0.5); /* trong mờ */
+  color: #fff;
+  border-radius: 12px;
+  padding: 15px;
+  margin: 10px;
+  text-align: center;
+  width: 120px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 0, 0, 0.3);
+  box-shadow: 0 4px 15px rgba(255, 0, 0, 0.35);
+  transition: all 0.3s ease-in-out;
+}
+
+.app-box:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
+}
+
+/* Logo placeholder */
+.app-box .logo {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #ff4d4d;
+}
+.feature-box {
+  border: 3px solid rgba(255, 0, 0, 0.85);
+  border-radius: 18px;
+  box-shadow: 0 0 40px rgba(255, 0, 0, 0.6),
+              inset 0 0 20px rgba(255, 0, 0, 0.4);
+  padding: 20px;
+  margin: 25px auto;
+  width: 92%;
+  background: rgba(0, 0, 0, 0.35); /* nền mờ để phân biệt */
+}
+
+.feature-box .options {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 15px;
+}
+
+.app-option {
+  background: rgba(0,0,0,0.6);
+  padding: 12px 20px;
+  border-radius: 10px;
+  text-align: center;
+  color: #fff;
+  font-weight: bold;
+}
+
+.feature-box .buttons {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.feature-box .buttons button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.start {
+  background: red;
+  color: white;
+  box-shadow: 0 0 15px red;
+}
+
+.cancel {
+  background: #444;
+  color: white;
+}
+
+</style>
+</head>
+<body>
+  <!-- petals root -->
+  <div id="petals-root" aria-hidden="true"></div>
+
+<!-- splash -->
+<div id="splash" class="splash" role="dialog" aria-label="Intro">
+  <a href="https://i.imgur.com/2pbGUoe.jpeg" target="_blank">
+    <img src="logo-espada.png" alt="FFH4X-PRO" class="logo-img">
+  </a>
+  <h1>AURA FF APK</h1>
+  <p>©️BẢN QUYỀN THUỘC VỀ SAE👑</p>
+</div>
+
+<!-- noti -->
+<div id="notiArea" class="noti-area" aria-live="polite"></div>
+
+<main class="container" role="application" aria-label="FFH4X-PRO">
+  <!-- LEFT NAV -->
+  <nav class="left" aria-label="Navigation">
+    <div class="brand">
+      <a href="https://your-link.com" target="_blank">
+        <img src="logo-espada.png" alt="FFH4X-PRO" class="https://i.imgur.com/2pbGUoe.jpeg">
+      </a>
+      <div class="meta">
+        <div class="title">AURA FF APK</div>
+        <div class="sub">ĐẲNG CẤP • DỄ DÙNG • AN TOÀN</div>
+      </div>
+    </div>
+  </nav>
+</main>
+
+      <div class="nav-section">
+        <div class="menu-item active" data-page="intro"><div class="ico">📲</div><div>𝐆𝐈𝐎̛́𝐈 𝐓𝐇𝐈𝐄̣̂𝐔 𝐀𝐏𝐏🇻🇳</div></div>
+        <div class="menu-item" data-page="overview"><div class="ico">🎮</div><div>𝐂𝐇𝐔̛́𝐂 𝐍𝐀̆𝐍𝐆 𝐏𝐑𝐎💎</div></div>
+        <div class="menu-item" data-page="config"><div class="ico">🖥️</div><div>𝐊𝐈́𝐂𝐇 𝐇𝐎𝐀̣𝐓 𝐂𝐀̂́𝐔 𝐇𝐈̀𝐍𝐇 𝐌𝐀́𝐘🎞️</div></div>
+      
+        <div class="menu-item" data-page="launch"><div class="ico">🚀</div><div>𝐊𝐇𝐎̛̉𝐈 𝐂𝐇𝐀̣𝐘 𝐀𝐏𝐏⚠️</div></div>
+      </div>
+
+      <div style="margin-top:14px" class="muted-small">AURA FF APK</div>
+    </nav>
+
+    <!-- RIGHT CONTENT -->
+    <section class="content" id="content">
+      <!-- INTRO PAGE (new separate tab) -->
+      <article id="page-intro" class="page active" aria-labelledby="Intro">
+        <h2>GIỚI THIỆU</h2>
+        <div class="muted">AURA FF APK ĐƯỢC TẠO RA BỞI SAE👑•©️THUỘC VỀ SAE👑 CẤM MỌI HÀNH VI CRACK ĂN CẮP⚠️</div>
+
+        <div style="display:flex; gap:16px; margin-top:12px; align-items:center; flex-wrap:wrap">
+          <div style="width:220px; padding:14px; border-radius:12px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.02); box-shadow: 0 12px 30px rgba(0,0,0,0.5)">
+            <div style="display:flex;flex-direction:column;align-items:center; gap:10px">
+              <div style="width:120px;height:120px;border-radius:20px;background:conic-gradient(var(--neon),var(--violet));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:32px">ES</div>
+              <div style="font-weight:900">AURA FF APK</div>
+              <div class="muted-small" style="text-align:center"></div>
+              <button class="btn" id="introOpen">KHỞI CHẠY CHỨC NĂNG</button>
+            </div>
+          </div>
+
+          <div style="flex:1; min-width:240px">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <div style="font-weight:900">THÔNG TIN </div>
+                  <div class="muted-small">ADMIN MAKE APP SAE👑</div>
+                </div>
+                <div style="text-align:right">
+                  <div style="font-weight:900; color:var(--neon)">ADMIN SÁNG LẬP : SAE👑</div>
+                  <div class="muted-small">ADMIN TEAM 1 MEMBERS🇻🇳</div>
+                </div>
+              </div>
+
+              <div style="margin-top:12px" class="muted-small">CẢM ƠN ĐÃ TIN TƯỞNG VÀ ỦNG HỘ SAE👑</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- OVERVIEW -->
+      <article id="page-overview" class="page" aria-labelledby="Overview" style="display:none">
+        <h2>𝐂𝐇𝐔̛́𝐂 𝐍𝐀̆𝐍𝐆 𝐏𝐑𝐎💎</h2>
+        <div class="muted"></div>
+
+        <!-- optimizer horizontal -->
+        <div style="margin-top:12px">
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <div style="font-weight:900">TÍNH NĂNG HỆ THỐNG</div>
+            <div class="muted-small"></div>
+          </div>
+
+          <div class="h-grid" id="optimizerGrid">
+            <!-- items created in HTML for clarity -->
+            <div class="toggle-card"><div class="label"><div class="name">Optimizer Core</div><div class="desc">Tối ưu CPU</div></div><label class="toggle"><input type="checkbox" id="opt_core"><div class="track"><div class="thumb"></div></div></label></div>
+            <div class="toggle-card"><div class="label"><div class="name">Memory Trim</div><div class="desc">Dọn RAM</div></div><label class="toggle"><input type="checkbox" id="opt_mem"><div class="track"><div class="thumb"></div></div></label></div>
+            <div class="toggle-card"><div class="label"><div class="name">Thermal Guard</div><div class="desc">Hạ nhiệt</div></div><label class="toggle"><input type="checkbox" id="opt_therm"><div class="track"><div class="thumb"></div></div></label></div>
+            <div class="toggle-card"><div class="label"><div class="name">Power Ranger</div><div class="desc">Quản lý năng lượng</div></div><label class="toggle"><input type="checkbox" id="opt_power"><div class="track"><div class="thumb"></div></div></label></div>
+
+            <div class="toggle-card"><div class="label"><div class="name">Frame Stabilizer</div><div class="desc">Ổn định FPS</div></div><label class="toggle"><input type="checkbox" id="opt_frame"><div class="track"><div class="thumb"></div></div></label></div>
+            <div class="toggle-card"><div class="label"><div class="name">Packet Optimizer</div><div class="desc">Tối ưu gói mạng</div></div><label class="toggle"><input type="checkbox" id="opt_net"><div class="track"><div class="thumb"></div></div></label></div>
+            <div class="toggle-card"><div class="label"><div class="name">GPU Boost</div><div class="desc">Tăng GPU priority</div></div><label class="toggle"><input type="checkbox" id="opt_gpu"><div class="track"><div class="thumb"></div></div></label></div>
+            <div class="toggle-card"><div class="label"><div class="name">Clean Temp</div><div class="desc">Xoá file tạm</div></div><label class="toggle"><input type="checkbox" id="opt_temp"><div class="track"><div class="thumb"></div></div></label></div>
+          </div>
+        </div>
+
+        <!-- macros horizontal -->
+        <div style="margin-top:16px">
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <div style="font-weight:900">Combat Macros</div>
+            <div class="muted-small">10 functions</div>
+          </div>
+
+          <div class="h-grid" id="macrosGrid" style="margin-top:12px">
+            <div class="toggle-card"><div class="label"><div class="name">AimLock</div><div class="desc">Auto aim</div></div><label class="toggle"><input type="checkbox" id="m_aim"><div class="track"><div class="thumb"></div></div></label></div>
+            <div class="toggle-card"><div class="label"><div class="name">HeadScope</div><div class="desc">Khóa đầu</div></div><label class="toggle"><input type="checkbox" id="m_head"><div class="track"><div class="thumb"></div></div></label></div>
+            <div class="toggle-card"><div class="label"><div class="name">SpeedShift</div><div class="desc">Tăng tốc</div></div><label class="toggle"><input type="checkbox" id="m_speed"><div class="track"><div class="thumb"></div></div></label></div>
+            <div class="toggle-card"><div class="label"><div class="name">BackTrack</div><div class="desc">Ghi hành động</div></div><label class="toggle"><input type="checkbox" id="m_back"><div class="track"><div class="thumb"></div></div></label></div>
+
+            <div class="toggle-card"><div class="label"><div class="name">RecoilG</div><div class="desc">Giảm giật</div></div><label class="toggle"><input type="checkbox" id="m_recoil"><div class="track"><div class="thumb"></div></div></label></div>
+            <div class="toggle-card"><div class="label"><div class="name">QuickScope</div><div class="desc">Scope nhanh</div></div><label class="toggle"><input type="checkbox" id="m_qs"><div class="track"><div class="thumb"></div></div></label></div>
+            <div class="toggle-card"><div class="label"><div class="name">AutoSprint</div><div class="desc">TĂNG NHẠY</div></div><label class="toggle"><input type="checkbox" id="m_sprint"><div class="track"><div class="thumb"></div></div></label></div>
+            <div class="toggle-card"><div class="label"><div class="name">SlideAssist</div><div class="desc">Hỗ trợ trượt</div></div><label class="toggle"><input type="checkbox" id="m_slide"><div class="track"><div class="thumb"></div></div></label></div>
+
+            <div class="toggle-card"><div class="label"><div class="name">AutoPick</div><div class="desc"> Tự Động cảm ứng</div></div><label class="toggle"><input type="checkbox" id="m_pick"><div class="track"><div class="thumb"></div></div></label></div>
+            <div class="toggle-card"><div class="label"><div class="name">SafeZone</div><div class="desc">An toàn</div></div><label class="toggle"><input type="checkbox" id="m_safe"><div class="track"><div class="thumb"></div></div></label></div>
+          </div>
+        </div>
+<div class="section optimizer-section">
+  
+
+<div class="section gfx-section">
+  
+        <!-- control strip -->
+        <div class="control-strip" aria-hidden="false">
+          <div class="left">
+            <div class="big">PINGS</div>
+            <div class="muted-small">KIỂM TRA MẠNG</div>
+          </div>
+          <div class="ping-box">
+            <div class="muted-small">Ping</div>
+            <div id="pingView" style="font-weight:900; font-size:16px">-- ms</div>
+          </div>
+</div>
+
+
+        <!-- GFX -->
+        <div style="margin-top:14px" class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>GFX BOOST</strong><div class="muted-small">Sliders • Hex boxes</div></div>
+           <div class="gfx-row">
+  <div>
+    <label>Render Scale (0–1000) • <span id="val_g1">500</span></label>
+    <input id="g1" class="range" type="range" min="0" max="1000" value="500">
+  </div>
+  <div>
+    <label>FPS Unlock (0–240) • <span id="val_g2">144</span></label>
+    <input id="g2" class="range" type="range" min="0" max="240" value="144">
+  </div>
+  <div>
+    <label>Texture Quality (0–2000) • <span id="val_g3">1000</span></label>
+    <input id="g3" class="range" type="range" min="0" max="2000" value="1000">
+  </div>
+  <div>
+    <label>Shadow Boost</label>
+    <input id="shadowBoost" class="range" type="range" min="0" max="100" value="18">
+  </div>
+</div>
+          </div>
+          </div>
+        </div>
+      </article>
+
+        
+
+        <!-- GFX -->
+        <div style="margin-top:14px" class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+           
+      <!-- CONFIG PAGE -->
+      <article id="page-config" class="page" aria-labelledby="Config" style="display:none">
+        <h2>CHẾ ĐỘ CONFIG</h2>
+        <div class="muted">Chọn cấu hình → KHỞI CHẠY để kích hoạt. Thông báo ngắn gọn khi xong.</div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="conf-row">
+            <button class="conf-btn" data-conf="prime">PRIME CONFIG</button>
+            <button class="conf-btn" data-conf="extra">EXTRA CONFIG</button>
+            <button class="conf-btn" data-conf="safe">SAFE CONFIG</button>
+          </div>
+
+          <div style="margin-top:12px" id="confResult" class="muted-small">Chưa kích hoạt</div>
+
+          <div style="margin-top:12px; display:flex; gap:10px;">
+            <button class="btn" id="runConf">KHỞI CHẠY</button>
+            <button class="btn ghost" id="cancelConf">HỦY</button>
+          </div>
+        </div>
+      </article>
+
+   
+
+          <div style="margin-top:12px" id="jsonConsole" class="muted-small">Console: (output)</div>
+        </div>
+      </article>
+
+      <!-- LAUNCHER -->
+      <article id="page-launch" class="page" aria-labelledby="Launch" style="display:none">
+        <h2>App Launcher</h2>
+        <div class="muted">Chọn app → Khởi chạy ngay → Vòng loader 0→100% (hacker style).</div>
+
+        <div style="margin-top:12px; display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap">
+          <div style="flex:1; min-width:280px">
+            <div class="app-list">
+              <div class="app-card" id="appFF" data-app="freefire" role="button" tabindex="0">
+                <div class="logo-box">FF</div>
+                <div>
+                  <div style="font-weight:900">Free Fire</div>
+                  <div class="muted-small">Phiên bản tiêu chuẩn</div>
+                </div>
+              </div>
+              <div class="app-card" id="appFFM" data-app="freefiremax" role="button" tabindex="0">
+                <div class="logo-box">FFMAX</div>
+                <div>
+                  <div style="font-weight:900">Free Fire MAX</div>
+                  <div class="muted-small">Phiên bản HD</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px" class="muted-small">Thông tin app:</div>
+            <div style="display:flex; gap:12px; align-items:center; margin-top:8px">
+<button id="startApp" class="glow-btn">KHỞI CHẠY CHỨC NĂNG</button>
+
+<!-- Phần Overview (ẩn sẵn) -->
+<div id="overview" style="display:none;">
+  <!-- Toàn bộ code giao diện Overview bạn để ở đây -->
+</div>
+              <div style="width:120px;height:84px;border-radius:8px;background:#070608;display:flex;align-items:center;justify-content:center">LOGO</div>
+              <div>
+                <div id="appName" style="font-weight:900">Chưa chọn</div>
+                <div id="appNote" class="muted-small">Ghi chú</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="width:340px">
+            <div style="padding:12px; border-radius:12px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.02)">
+              <div class="loader" id="loader"><div class="fill" id="loaderFill">0%</div></div>
+              <div style="text-align:center; font-weight:900" id="launchState">Ready</div>
+              <div style="display:flex; gap:8px; justify-content:center; margin-top:12px">
+                <button class="btn" id="btnLaunch">Khởi Chạy APP</button>
+                <button class="btn ghost" id="btnAbort">HỦY</button>
+              </div>
+            </div>
+            <div style="margin-top:10px" class="muted-small">Ghi chú: Loading mô phỏng — hiển thị thông báo ngắn gọn khi hoàn tất.</div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+<script>
+  document.getElementById("startApp").addEventListener("click", function() {
+    // Ẩn phần App chào
+    document.querySelector(".app-box").style.display = "none";
+    
+    // Hiện phần Overview
+    document.getElementById("overview").style.display = "block";
+  });
+/* -------------------------
+   Petals (cherry blossom)
+   -------------------------*/
+(function makePetals(){
+  const root = document.getElementById('petals-root');
+  const count = 20;
+  for(let i=0;i<count;i++){
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const size = 12 + Math.random()*18;
+    p.style.width = size+'px';
+    p.style.height = size+'px';
+    p.style.left = Math.random()*110 + 'vw';
+    p.style.top = (-10 - Math.random()*20) + 'vh';
+    p.style.opacity = 0.5 + Math.random()*0.6;
+    p.style.background = `radial-gradient(circle at 35% 30%, #ffd6e3 0%, #ff9fc2 55%, rgba(255,255,255,0) 70%)`;
+    root.appendChild(p);
+    animatePetal(p);
+  }
+  function animatePetal(el){
+    const dur = 6 + Math.random()*6;
+    const left = parseFloat(el.style.left);
+    const delay = Math.random()*2;
+    el.style.transition = `transform ${dur}s linear ${delay}s, top ${dur}s linear ${delay}s, left ${dur}s ease-in-out ${delay}s`;
+    requestAnimationFrame(()=> {
+      el.style.top = (110 + Math.random()*20) + 'vh';
+      el.style.left = (left + (Math.random()*20-10)) + 'vw';
+      el.style.transform = `rotate(${Math.random()*720}deg)`;
+    });
+    setInterval(()=> {
+      el.style.transition = 'none';
+      el.style.top = (-20 - Math.random()*20) + 'vh';
+      el.style.left = Math.random()*110 + 'vw';
+      setTimeout(()=> {
+        el.style.transition = `transform ${dur}s linear, top ${dur}s linear, left ${dur}s ease-in-out`;
+        el.style.top = (110 + Math.random()*20) + 'vh';
+        el.style.left = (Math.random()*10 - 5) + 'vw';
+      }, 140);
+    }, (dur+delay)*1000 + 3000);
+  }
+})();
+
+/* -------------------------
+   Splash hide
+   -------------------------*/
+setTimeout(()=> {
+  const s = document.getElementById('splash');
+  if(s){ s.classList.add('hide'); setTimeout(()=> s.remove(), 1000); }
+}, 2000);
+
+/* -------------------------
+   Navigation tabs
+   -------------------------*/
+const menuItems = document.querySelectorAll('.menu-item');
+const pages = ['intro','overview','config','json','launch'];
+function showPage(name){
+  // left menu classes
+  menuItems.forEach(mi => mi.classList.toggle('active', mi.dataset.page === name));
+  // pages
+  pages.forEach(p => {
+    const el = document.getElementById('page-'+p);
+    if(!el) return;
+    el.classList.toggle('active', p === name);
+    // also handle style.display for backward compatibility
+    el.style.display = (p === name) ? 'block' : 'none';
+  });
+  // update location hash
+  history.replaceState({}, '', '#'+name);
+}
+menuItems.forEach(mi => mi.addEventListener('click', ()=> showPage(mi.dataset.page)));
+// initial from hash
+const h = location.hash.replace('#','');
+if(pages.includes(h)) showPage(h); else showPage('intro');
+
+/* -------------------------
+   Notifications (short)
+   -------------------------*/
+const notiArea = document.getElementById('notiArea');
+function noti(msg, t=1400){
+  const el = document.createElement('div'); el.className='noti'; el.textContent = msg;
+  notiArea.appendChild(el);
+  setTimeout(()=> { el.remove(); }, t);
+}
+
+/* -------------------------
+   Ping simulation
+   -------------------------*/
+const pingView = document.getElementById('pingView');
+(function tickPing(){
+  const base = 20 + Math.random()*60;
+  const spike = Math.random() < 0.06 ? 100 + Math.random()*400 : 0;
+  const v = Math.round(base + spike);
+  pingView.textContent = v + ' ms';
+  pingView.style.color = v>200 ? '#ffd24d' : '#fff';
+  setTimeout(tickPing, 900 + Math.random()*1200);
+})();
+
+/* -------------------------
+   Toggles: show noti on change
+   -------------------------*/
+document.querySelectorAll('input[type="checkbox"]').forEach(cb=>{
+  cb.addEventListener('change', ()=> {
+    const labelNode = cb.closest('.toggle-card')?.querySelector('.label .name');
+    const name = labelNode ? labelNode.textContent.trim() : (cb.id || 'feature');
+    if(cb.checked) noti(`${name} ON`, 900);
+    else noti(`${name} OFF`, 700);
+  });
+});
+
+/* -------------------------
+   GFX sliders live values
+   -------------------------*/
+function bindRange(id, outId){
+  const r = document.getElementById(id), out = document.getElementById(outId);
+  if(!r || !out) return;
+  out.textContent = r.value;
+  r.addEventListener('input', ()=> out.textContent = r.value);
+}
+bindRange('g1','val_g1');
+bindRange('g2','val_g2');
+bindRange('g3','val_g3');
+
+const shadowBoost = document.getElementById('shadowBoost');
+if(shadowBoost){
+  shadowBoost.addEventListener('input', ()=> {
+    const v = +shadowBoost.value;
+    // subtle effect: increase shadow of control-strip
+    document.querySelectorAll('.control-strip').forEach(cs => {
+      cs.style.boxShadow = `0 ${v/2}px ${v*3}px rgba(179,0,166,0.06)`;
+    });
+  });
+}
+
+/* -------------------------
+   Config buttons + run
+   -------------------------*/
+let selectedConf = null;
+document.querySelectorAll('[data-conf]').forEach(btn=>{
+  btn.addEventListener('click', ()=> {
+    document.querySelectorAll('[data-conf]').forEach(b=> b.style.outline='none');
+    btn.style.outline = `2px solid rgba(255,46,85,0.12)`;
+    selectedConf = btn.dataset.conf;
+    document.getElementById('confResult').textContent = `Đã chọn: ${selectedConf.toUpperCase()}`;
+  });
+});
+document.getElementById('runConf').addEventListener('click', ()=> {
+  if(!selectedConf){ noti('Chọn config trước',1000); return; }
+  noti('CONFIG ▶ APPLY', 700);
+  setTimeout(()=> { noti('CONFIG ▶ OK', 900); document.getElementById('confResult').textContent = `Kích hoạt ${selectedConf.toUpperCase()} — OK`; }, 420);
+});
+document.getElementById('cancelConf').addEventListener('click', ()=> {
+  selectedConf = null;
+  document.getElementById('confResult').textContent = 'Chưa kích hoạt';
+  document.querySelectorAll('[data-conf]').forEach(b=> b.style.outline='none');
+  noti('Config cancelled',900);
+});
+
+/* -------------------------
+   JSON runner
+   -------------------------*/
+const jsonFile = document.getElementById('jsonFile');
+const jsonArea = document.getElementById('jsonArea');
+const jsonConsole = document.getElementById('jsonConsole');
+let jsonRunnerId = null;
+document.getElementById('loadFile').addEventListener('click', ()=> {
+  const f = jsonFile.files[0];
+  if(!f){ noti('Chọn file JSON trước',1100); return; }
+  const r = new FileReader();
+  r.onload = ()=> { jsonArea.value = r.result; noti('File loaded',900); };
+  r.onerror = ()=> noti('Không thể đọc file',1100);
+  r.readAsText(f);
+});
+document.getElementById('runJsonBtn').addEventListener('click', ()=> {
+  const txt = jsonArea.value.trim();
+  let parsed;
+  try { parsed = JSON.parse(txt); } catch(e){ jsonConsole.textContent = 'JSON parse error'; noti('JSON lỗi',1200); return; }
+  const steps = Array.isArray(parsed.steps) ? parsed.steps : ['init','run','finish'];
+  jsonConsole.textContent = '';
+  let i = 0;
+  jsonRunnerId = setInterval(()=> {
+    if(i >= steps.length){ clearInterval(jsonRunnerId); jsonRunnerId = null; jsonConsole.textContent += '\n→ COMPLETE'; noti('JSON DONE',1100); return; }
+    jsonConsole.textContent += '\n' + steps[i] + ' ... OK';
+    i++;
+  }, 420);
+});
+document.getElementById('stopJsonBtn').addEventListener('click', ()=> {
+  if(jsonRunnerId) clearInterval(jsonRunnerId);
+  jsonRunnerId = null;
+  jsonConsole.textContent += '\n→ STOPPED';
+  noti('JSON stopped',900);
+});
+
+/* -------------------------
+   App launcher
+   -------------------------*/
+let selectedApp = null;
+const appFF = document.getElementById('appFF'), appFFM = document.getElementById('appFFM');
+const appName = document.getElementById('appName'), appNote = document.getElementById('appNote');
+[appFF, appFFM].forEach(el=>{
+  if(!el) return;
+  el.addEventListener('click', ()=> {
+    [appFF, appFFM].forEach(x=> x.classList.remove('active'));
+    el.classList.add('active');
+    selectedApp = el.dataset.app;
+    appName.textContent = el.querySelector('div > div')?.textContent || selectedApp.toUpperCase();
+    appNote.textContent = el.querySelector('.muted-small')?.textContent || '';
+    noti('Selected ' + selectedApp.toUpperCase(), 900);
+  });
+});
+const loaderFill = document.getElementById('loaderFill');
+const launchState = document.getElementById('launchState');
+let launchTimer = null;
+function setLoader(p){
+  loaderFill.style.background = `conic-gradient(${getComputedStyle(document.documentElement).getPropertyValue('--neon') || '#ff2e55'} ${p*3.6}deg, rgba(255,255,255,0.02) ${p*3.6}deg)`;
+  loaderFill.textContent = Math.round(p) + '%';
+}
+document.getElementById('btnLaunch').addEventListener('click', ()=> {
+  if(!selectedApp){ noti('Chọn app trước',1000); return; }
+  if(launchTimer) return;
+  launchState.textContent = 'Launching...';
+  setLoader(0);
+  let p=0;
+  launchTimer = setInterval(()=> {
+    p += 2 + Math.random()*6;
+    if(p >= 100){ p = 100; setLoader(p); clearInterval(launchTimer); launchTimer = null; launchState.textContent = 'Started'; noti(selectedApp.toUpperCase() + ' OK', 1400); return; }
+    setLoader(p);
+  }, 60);
+});
+document.getElementById('btnAbort').addEventListener('click', ()=> {
+  if(launchTimer){ clearInterval(launchTimer); launchTimer=null; setLoader(0); launchState.textContent = 'Aborted'; noti('Launch aborted',900); }
+});
+
+/* -------------------------
+   Intro button (go to overview)
+   -------------------------*/
+document.getElementById('introOpen').addEventListener('click', ()=> showPage('overview'));
+
+/* -------------------------
+   Keyboard nav 1..5
+   -------------------------*/
+document.addEventListener('keydown', (e)=> {
+  if(e.key >= '1' && e.key <= '5'){
+    const idx = parseInt(e.key, 10) - 1;
+    const p = pages[idx] || 'intro';
+    showPage(p);
+    noti('Page ' + (idx+1), 700);
+  }
+});
+
+/* -------------------------
+   initial welcome noti
+   -------------------------*/
+setTimeout(()=> noti('Welcome • ESPADA VIP'), 900);
+function bindSlider(id, valId) {
+  const slider = document.getElementById(id);
+  const val = document.getElementById(valId);
+  if (slider && val) {
+    slider.addEventListener("input", () => {
+      val.textContent = slider.value;
+    });
+  }
+}
+
+bindSlider("g1", "val_g1");
+bindSlider("g2", "val_g2");
+bindSlider("g3", "val_g3");
+bindSlider("shadowBoost", "val_shadowBoost");
+
+</script>
+</body>
+</html>
